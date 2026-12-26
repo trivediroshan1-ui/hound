@@ -11,7 +11,7 @@ from fontTools.pens.basePen import BasePen
 
 FONT = sys.argv[1] if len(sys.argv) > 1 else '/usr/share/fonts/opentype/inter/InterDisplay-ExtraBold.otf'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../site/world/letters.js')
-CHARS = 'ACEFGHLMOPRSTUVY'
+CHARS = '?ACEFGHKLMOPRSTUVWY'
 
 font = TTFont(FONT); gs = font.getGlyphSet(); cmap = font.getBestCmap()
 CAP = font['OS/2'].sCapHeight
@@ -75,9 +75,12 @@ for ch in CHARS:
     sign = 1 if area(max(cs, key=lambda c: abs(area(c)))) > 0 else -1
     cs = [c if sign > 0 else c[::-1] for c in cs]            # outers anticlockwise, holes clockwise
     outer = [c for c in cs if area(c) > 0]; holes = [c for c in cs if area(c) < 0]
-    assert len(outer) == 1, ch
-    order = outer + holes
-    out[ch] = {'w': round(g.width / CAP, 4), 'c': [[round(v, 4) for p in c for v in p] for c in order], 't': ears(outer[0], holes)}
+    order, tri = [], []                                      # a question mark is two outers, an O is one with a hole
+    for o in outer:
+        box = lambda c: (min(p[0] for p in c), min(p[1] for p in c), max(p[0] for p in c), max(p[1] for p in c))
+        a = box(o); mine = [h for h in holes if box(h)[0] >= a[0] and box(h)[1] >= a[1] and box(h)[2] <= a[2] and box(h)[3] <= a[3]]
+        base = sum(len(c) for c in order); tri += [base + i for i in ears(o, mine)]; order += [o] + mine
+    out[ch] = {'w': round(g.width / CAP, 4), 'c': [[round(v, 4) for p in c for v in p] for c in order], 't': tri}
 with open(OUT, 'w') as f:
     f.write('// Made by tools/site-world/build-letters.py from Inter (SIL Open Font License). Do not edit by hand.\n')
     f.write('window.HOUND_LETTERS = ' + json.dumps(out, separators=(',', ':')) + ';\n')

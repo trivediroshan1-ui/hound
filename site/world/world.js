@@ -3,7 +3,7 @@
 // No library and no build step: WebGL 2 drawn from this file, so it fits the
 // site's Content-Security-Policy (scripts from here only) and stays small.
 //
-//   Scout      hound.bin, sculpted and tied to bones by tools/site-world/build-hound.mjs.
+//   Scout      hound.pack, sculpted and tied to bones by tools/site-world/build-hound.mjs.
 //              His paws are placed and the legs solved to reach them, so he
 //              never slides; his fur is thin shells over the skin.
 //   the trail  a loop with a stop per chapter of the page. Scrolling walks him
@@ -60,8 +60,10 @@
   // ======================================================================
   // the trail: a loop with a stop per chapter
   // ======================================================================
-  // Between chapters he walks one sixth of the loop; the last stop is home again.
-  var STOPS = 7, LOOP = [];
+  // Between chapters he walks a seventh of the loop; the last stop is home again.
+  //   0 home at dawn  1 Move  2 Fast  3 Together  4 Play  5 the front door
+  //   6 the moon  7 home, asleep
+  var STOPS = 8, LEGS = STOPS - 1, DUSK = 5, NIGHT = 6, LOOP = [];
   (function () {
     for (var i = 0; i < 720; i++) {
       var a = PI / 2 + (i / 720) * TAU, r = 22 + 1.3 * Math.sin(a * 3 + 0.6) + 0.8 * Math.sin(a * 5 + 2);
@@ -76,7 +78,7 @@
     var a = trail(s - 0.004), b = trail(s + 0.004), dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), p = trail(s);
     dx /= l; dz /= l; return { p: p, T: [dx, dz], N: [-dz, dx] };
   }
-  var FR = []; for (var fi = 0; fi < STOPS; fi++) FR.push(frame(fi / 6));
+  var FR = []; for (var fi = 0; fi < STOPS; fi++) FR.push(frame(fi / LEGS));
   function at(i, x, z) { var f = FR[i]; return [f.p[0] + f.T[0] * x + f.N[0] * z, f.p[1] + f.T[1] * x + f.N[1] * z]; }
   function faceYaw(i, local) { // a turn about y, for local 0 = facing the camera, + = turned to screen right
     var f = FR[i], x = Math.sin(local), z = Math.cos(local); return Math.atan2(f.T[0] * x + f.N[0] * z, f.T[1] * x + f.N[1] * z);
@@ -118,6 +120,7 @@
     { top: '#5f97bd', mid: '#9dc4d0', low: '#dfe2cc', sun: [-0.35, 0.86, 0.38], col: '#fff3e0', pow: 2.45, amb: '#a9c4d4', gnd: '#83845f', am: 0.72, fog: '#c3d5d2', fd: 0.0082, ex: 0.88, star: 0, night: 0 },
     { top: '#6893bc', mid: '#a9c0cb', low: '#ecd6b2', sun: [0.66, 0.52, 0.4], col: '#ffe4c0', pow: 2.55, amb: '#a4bad0', gnd: '#83795a', am: 0.7, fog: '#d0cfbf', fd: 0.0088, ex: 0.9, star: 0, night: 0 },
     { top: '#5a5f98', mid: '#c08fa3', low: '#f6b27c', sun: [0.72, 0.2, -0.42], col: '#ffa968', pow: 2.7, amb: '#9d92bd', gnd: '#7d6355', am: 0.74, fog: '#dda78f', fd: 0.0105, ex: 0.98, star: 0.05, night: 0.12 },
+    { top: '#2f3a6b', mid: '#7a6f9c', low: '#e09a86', sun: [-0.42, 0.5, 0.62], col: '#c9b8e8', pow: 1.15, amb: '#7f83b8', gnd: '#5a5268', am: 0.78, fog: '#7f7196', fd: 0.0112, ex: 1.08, star: 0.3, night: 0.62 },
     { top: '#10142a', mid: '#252a52', low: '#574f86', sun: [0.42, 0.42, -0.72], col: '#b9c4ff', pow: 1.55, amb: '#5b639f', gnd: '#34364f', am: 0.66, fog: '#393c68', fd: 0.0125, ex: 1.12, star: 1, night: 1 },
     { top: '#0e1226', mid: '#1f2447', low: '#40406f', sun: [-0.5, 0.62, 0.3], col: '#a9b6f5', pow: 0.95, amb: '#4b5490', gnd: '#2c2e46', am: 0.62, fog: '#2c305a', fd: 0.013, ex: 1.12, star: 1, night: 1 },
   ];
@@ -129,12 +132,12 @@
     var i = clamp(Math.floor(p), 0, STOPS - 2), k = smooth(0.12, 0.88, p - i), a = LIGHT[i], b = LIGHT[i + 1], o = {};
     for (var n in a) if (n !== 'sun') o[n] = typeof a[n] === 'number' ? mix(a[n], b[n], k) : mixA(a[n], b[n], k);
     o.dir = norm(o.dir);
-    // golden hour to night: the sun sets and the moon rises, so the light dips between
-    if (i === 4) { var q = 1 - Math.sin(k * PI) * 0.75; o.pow *= q; o.dir = k < 0.5 ? norm([a.dir[0], a.dir[1] * (1 - 1.7 * k), a.dir[2]]) : norm(mixA([b.dir[0], 0.08, b.dir[2]], b.dir, (k - 0.5) * 2)); }
+    // golden hour to dusk the sun sets, and dusk to night the moon rises, so the light dips between
+    if (i === 4 || i === DUSK) { var q = 1 - Math.sin(k * PI) * 0.75; o.pow *= q; o.dir = k < 0.5 ? norm([a.dir[0], a.dir[1] * (1 - 1.7 * k), a.dir[2]]) : norm(mixA([b.dir[0], 0.08, b.dir[2]], b.dir, (k - 0.5) * 2)); }
     return o;
   }
-  // the moon hangs behind him at the sixth stop
-  var MOON = (function () { var f = FR[5], x = 0.3, y = 0.27, z = -1; return norm([f.T[0] * x + f.N[0] * z, y, f.T[1] * x + f.N[1] * z]); })();
+  // the moon hangs behind him at the night stop
+  var MOON = (function () { var f = FR[NIGHT], x = 0.33, y = 0.165, z = -1; return norm([f.T[0] * x + f.N[0] * z, y, f.T[1] * x + f.N[1] * z]); })();
   // and the sun you see comes up behind the first stop and goes down behind the fifth
   function skyBody(i, x, y) { var f = FR[i]; return norm([f.T[0] * x - f.N[0], y, f.T[1] * x - f.N[1]]); }
   var SUNRISE = skyBody(0, 0.52, 0.075), SUNSET = skyBody(4, 0.45, 0.12);
@@ -204,9 +207,9 @@
       'else if(k==3){em=a*uGlow*3.4;a*=.6;}' +                                                                       // lit at night
       'else if(k==4){a=meadow(vP.xz);float d=texture(uTrail,vP.xz/76.+.5).r*8.;float n=vn(vP.xz*2.3)*.45+vn(vP.xz*7.)*.2;float t=smoothstep(1.12,.62,d+n-.3);vec3 e=mix(vec3(.34,.245,.15),vec3(.44,.335,.215),vn(vP.xz*3.1));e*=.86+.26*vn(vP.xz*21.);a=mix(a,e,t);if(length(vP.xz)>40.)a=mix(a,vec3(.09,.13,.07),smoothstep(40.,70.,length(vP.xz))*(.35+.4*fbm(vP.xz*.12)));}' + // earth
       'else if(k==5){float u=vK.y;float on=step(u,uArc);vec3 A=vec3(.25,.62,.36),B=vec3(.95,.5,.12),C=vec3(.48,.38,.92);vec3 s=u<.5?mix(A,B,smoothstep(.1,.5,u)):mix(B,C,smoothstep(.55,.95,u));float tip=smoothstep(.02,.0,abs(u-uArc));a=mix(vec3(.2,.2,.25),s,on);em=s*on*(.38+.5*uNight)+vec3(1.,.9,.75)*tip*.7;gl=.35;}' + // the fasting ring
-      'else if(k==6){vec2 q=vC.xy;vec3 s=pow(texture(uPic,q).rgb,vec3(2.2));em=s*mix(1.02,.72,uNight);a=vec3(.01);gl=.12;}' + // a phone's screen
-      'else if(k==7){a*=.9+.16*vn(vO.xy*40.+vO.z*33.);}' +                                                           // cloth, plaster
-      'vec3 c=lit(a,N,vP,ao,k==4?.12:.16,sh);vec3 H=normalize(uDir+V);float s=pow(max(dot(N,H),0.),mix(18.,90.,gl));c+=uCol*s*gl*sh;float fr=pow(1.-max(dot(N,V),0.),4.);c+=mix(uGnd,uAmb,smoothstep(-.2,.6,reflect(-V,N).y))*fr*gl*.7;c+=em/max(uEx,.01);' +
+      'else if(k==6){vec2 q=vC.xy;vec3 s=pow(texture(uPic,q).rgb,vec3(2.2));em=s*mix(1.02,.72,uNight);a=vec3(.004);gl=.006;}' + // a phone's screen
+      'else if(k==7){a*=.9+.16*vn(vO.xy*40.+vO.z*33.);}else if(k==8)gl=.16;' +                                                           // cloth, plaster
+      'vec3 c=lit(a,N,vP,ao,k==4?.12:k==8?.34:.16,sh);vec3 H=normalize(uDir+V);float s=pow(max(dot(N,H),0.),mix(18.,90.,gl));c+=uCol*s*gl*sh;float fr=pow(1.-max(dot(N,V),0.),4.);c+=mix(uGnd,uAmb,smoothstep(-.2,.6,reflect(-V,N).y))*fr*gl*.7;c+=em/max(uEx,.01);' +
       'o=vec4(tone(fog(c,vP)),1.);}',
     ],
     // ---- grass: each instance a tuft of blades, bent by the wind and by paws
@@ -229,11 +232,12 @@
     ],
     sky: [
       'out vec2 vU;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vU=p;gl_Position=vec4(p,.99999,1.);}',
-      'in vec2 vU;out vec4 o;uniform vec3 uF,uX,uY,uTop,uMid,uLow,uMoon,uSunA,uSunB;uniform vec2 uTan,uOff;uniform float uStar,uT,uMoonS,uSa,uSb;\n' + NOISE + LIT +
+      'in vec2 vU;out vec4 o;uniform vec3 uF,uX,uY,uTop,uMid,uLow,uMoon,uSunA,uSunB;uniform vec2 uTan,uOff;uniform float uStar,uT,uMoonS,uSa,uSb;uniform vec4 uShoot;uniform vec3 uShootB;\n' + NOISE + LIT +
       'vec3 disc(vec3 d,vec3 s,float k){float a=max(dot(d,s),0.);return k*(vec3(1.,.72,.42)*pow(a,420.)*1.1+vec3(1.,.55,.3)*pow(a,26.)*.34+vec3(1.,.5,.32)*pow(a,5.)*.13);}' +
       'void main(){vec3 d=normalize(uF+uX*(vU.x+uOff.x)*uTan.x+uY*(vU.y+uOff.y)*uTan.y);float y=max(d.y,0.);vec3 c=mix(uLow,uMid,smoothstep(0.,.2,y));c=mix(c,uTop,smoothstep(.12,.62,y));c+=disc(d,uSunA,uSa)+disc(d,uSunB,uSb);' +
       'vec2 q=d.xz/(d.y+.16);float cl=fbm(q*.85+uT*.006)*.65+fbm(q*2.1-uT*.004)*.35;cl=smoothstep(.5,.82,cl)*smoothstep(.03,.24,d.y);c=mix(c,mix(uLow,vec3(dot(uLow,vec3(.33))),.35)*1.06+uCol*.05,cl*mix(.62,.16,uNight));' +
       'if(uStar>.01){vec2 g=vec2(atan(d.z,d.x)*52.,d.y*70.);vec2 i=floor(g);float r=h21(i);vec2 f=fract(g)-.5-(vec2(h21(i+3.),h21(i+7.))-.5)*.6;float s=smoothstep(.09,.0,length(f))*step(.9,r)*(.62+.38*sin(uT*1.6+r*90.));c+=vec3(.85,.88,1.)*s*uStar*smoothstep(.08,.3,d.y)*(1.-cl);}' +
+      'if(uShoot.w>0.){vec3 A=uShoot.xyz,q=uShootB-A;float h=clamp(dot(d-A,q)/dot(q,q),0.,uShoot.w);float r=length(d-A-q*h);float tail=smoothstep(uShoot.w-.45,uShoot.w,h);c+=vec3(.9,.93,1.)*smoothstep(.0032,.0006,r)*tail*smoothstep(1.,.75,uShoot.w)*(1.-cl);}' +
       'if(uMoonS>.01){float a=dot(d,uMoon);vec3 mx=normalize(cross(vec3(0,1,0),uMoon)),my=cross(uMoon,mx);vec2 m=vec2(dot(d,mx),dot(d,my))/.115;float r=length(m);float dd=smoothstep(1.,.975,r)*step(0.,a);float sea=fbm(m*2.1+4.);float cr=fbm(m*6.+1.);float z=sqrt(max(1.-r*r,0.));vec3 mc=vec3(.86,.85,.82)*(.72+.28*z)*(.74+.4*smoothstep(.36,.62,sea))*(.92+.16*cr);c=mix(c,mc*.92,dd*uMoonS);c+=vec3(.5,.52,.85)*uMoonS*(exp(-max(r-1.,0.)*1.5)*.26*(1.-dd)+pow(max(a,0.),8.)*.05);}' +
       'vec3 h=mix(uFog,c,smoothstep(-.02,.085,d.y));o=vec4(tone(h)+(h21(gl_FragCoord.xy)-.5)/255.,1.);}',
     ],
@@ -241,6 +245,18 @@
     mote: [
       'layout(location=0)in vec4 aI;uniform mat4 uVP;uniform vec3 uCam,uCtr;uniform float uT,uPx,uNight;out float vA;void main(){vec3 p=fract(aI.xyz+vec3(sin(uT*.13+aI.w*9.)*.05+uT*.004,sin(uT*.21+aI.w*17.)*.06,cos(uT*.11+aI.w*5.)*.05)-uCtr*vec3(.0625,0.,.0625))-.5;vec3 w=vec3(uCtr.x+p.x*16.,.2+(p.y+.5)*mix(3.6,2.1,uNight),uCtr.z+p.z*16.);float d=length(w-uCam);float bl=.5+.5*sin(uT*(1.2+aI.w*2.)+aI.w*60.);vA=mix(.3,.95*bl*bl,uNight)*smoothstep(1.,2.6,d)*smoothstep(.5,.3,max(abs(p.x),abs(p.z)));gl_Position=uVP*vec4(w,1.);gl_PointSize=uPx*mix(.022,.05,uNight)*(.6+.8*aI.w)/gl_Position.w;}',
       'in float vA;out vec4 o;uniform float uNight;void main(){float r=length(gl_PointCoord-.5)*2.;float a=exp(-r*r*3.6)*(1.-smoothstep(.8,1.,r));o=vec4(mix(vec3(1.,.95,.8)*.5,vec3(1.,.86,.45),uNight)*a*vA,a*vA*.0);}',
+    ],
+    // ---- wings: birds, butterflies and falling leaves. Two cards hinged down the middle.
+    flap: [
+      'layout(location=0)in vec3 aV;layout(location=1)in vec4 aI;layout(location=2)in vec4 aJ;uniform mat4 uVP;out vec3 vP,vN;out vec2 vU;flat out float vK;' +
+      'void main(){float k=aJ.w,s=aV.x,f=aJ.x,c=cos(f),q=sin(f);float span=k<.5?1.:k<1.5?.72:.42,ch=k<.5?.2:k<1.5?.62:.5;float ax=abs(s);vec3 p=vec3(s*span*c,ax*span*q,aV.z*ch*(k<.5?mix(1.,.12,ax):1.)-(k<.5?ax*.28:0.));vec3 n=vec3(-sign(s+1e-4)*q,c,0.);' +
+      'float r=aJ.y,cr=cos(r),sr=sin(r);p.xy=mat2(cr,sr,-sr,cr)*p.xy;n.xy=mat2(cr,sr,-sr,cr)*n.xy;float t=aJ.z,ct=cos(t),st=sin(t);p.yz=mat2(ct,st,-st,ct)*p.yz;n.yz=mat2(ct,st,-st,ct)*n.yz;float y=floor(aI.w)*.01,z=fract(aI.w)*2.,cy=cos(y),sy=sin(y);p.xz=mat2(cy,-sy,sy,cy)*p.xz;n.xz=mat2(cy,-sy,sy,cy)*n.xz;' +
+      'vec3 w=aI.xyz+p*z;vP=w;vN=n;vU=aV.xz;vK=k;gl_Position=uVP*vec4(w,1.);}',
+      'in vec3 vP,vN;in vec2 vU;flat in float vK;out vec4 o;\n' + NOISE + LIT +
+      'void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);if(dot(N,V)<0.)N=-N;float x=abs(vU.x),z=vU.y;vec3 a;if(vK<.5)a=vec3(.05,.052,.075);' +
+      'else if(vK<1.5){float e=length(vec2(x*1.05-.52,z>0.?z*.92-.3:z*1.15+.36));if(e>.56&&x>.05)discard;a=vK<1.2?vec3(.72,.33,.03):vec3(.3,.22,.66);a=mix(a,a*1.7,smoothstep(.3,.0,e));a=mix(a,vec3(.05,.035,.05),max(smoothstep(.44,.54,e)*.8,1.-smoothstep(.03,.07,x)));}' +
+      'else{float e=length(vec2(x/.94,z));if(e>1.)discard;a=mix(vec3(.5,.2,.05),vec3(.56,.36,.07),h21(vec2(vK*91.,2.)));a*=.75+.35*smoothstep(.0,.12,x);}' +
+      'vec3 c=lit(a,N,vP,1.,.45,1.);if(vK>.5)c+=a*uCol*pow(max(dot(-V,uDir),0.),2.)*.4;o=vec4(tone(fog(c,vP)),1.);}',
     ],
     // ---- shadows: depth only
     dogD: ['layout(location=0)in vec3 aP;layout(location=3)in uvec4 aB;layout(location=4)in vec4 aW;\n' + SKIN + 'uniform mat4 uVP,uM;void main(){gl_Position=uVP*uM*vec4(bone(aB,aW)*vec4(aP*2.2,1.),1.);}', 'void main(){}'],
@@ -291,6 +307,17 @@
   Build.prototype.tube = function (x, y, z, r, h, col, k, seg, R) { var e = Math.min(r * 0.18, 0.02); this.lathe(x, y, z, [[0, 0], [r - e, 0], [r, e], [r, h - e], [r - e, h], [0, h]], col, k, seg, R); };
   Build.prototype.ball = function (x, y, z, r, col, k, seg) { var p = [], n = 10; for (var i = 0; i <= n; i++) { var t = -PI / 2 + PI * i / n; p.push([Math.cos(t) * r, Math.sin(t) * r]); } this.lathe(x, y, z, p, col, k, seg || 18); };
   // a ring standing up, facing the camera; u runs clockwise from the top
+  // everything pushed since `from`, stretched about a point
+  Build.prototype.stretch = function (from, c, k) { var v = this.v; for (var i = from; i < v.length; i += 11) { var n = norm([v[i + 3] / k[0], v[i + 4] / k[1], v[i + 5] / k[2]]); for (var j = 0; j < 3; j++) { v[i + j] = c[j] + (v[i + j] - c[j]) * k[j]; v[i + 3 + j] = n[j]; } } };
+  Build.prototype.egg = function (x, y, z, r, k3, col, k, seg) { var f = this.v.length; this.ball(x, y, z, r, col, k, seg || 28); this.stretch(f, [x, y, z], k3); };
+  // a limb hanging from its joint, with rounded ends: rings as [how far down, how thick]
+  Build.prototype.limb = function (len, rings, col, k) {
+    var p = [], n = 6, i, a = rings[0][1], b = rings[rings.length - 1][1];
+    for (i = 0; i <= n; i++) { var t = i / n * PI / 2; p.push([Math.sin(t) * b, -len - Math.cos(t) * b]); }
+    for (i = rings.length - 2; i > 0; i--) p.push([rings[i][1], -rings[i][0]]);
+    for (i = n; i >= 0; i--) { var q = i / n * PI / 2; p.push([Math.sin(q) * a, Math.cos(q) * a]); }
+    this.lathe(0, 0, 0, p, col, k, 24);
+  };
   Build.prototype.ring = function (x, y, z, R, r, col, k, seg) {
     seg = seg || 96; var rows = 12, self = this;
     function q(i, j) { var a = i / seg * TAU, b = j / rows * TAU, sx = Math.sin(a), cy = Math.cos(a), w = R + r * Math.cos(b); return { p: [x + sx * w, y + cy * w, z + r * Math.sin(b)], n: [sx * Math.cos(b), cy * Math.cos(b), Math.sin(b)] }; }
@@ -330,7 +357,7 @@
   // the props, a set per stop, in that stop's own frame:
   // x to screen right, z toward the camera
   // ======================================================================
-  var C = { wood: hex('#a9794f'), wood2: hex('#8f6542'), pale: hex('#cdb08a'), roof: hex('#6d6480'), roof2: hex('#5e566f'), cream: hex('#e4d9c6'), lav: hex('#a99cec'), lav2: hex('#7565c0'), ink: hex('#1c1e2c'), dark: hex('#0d0e15'), steel: hex('#aab0ba'), green: hex('#6fae83'), green2: hex('#47805c'), amber: hex('#e0a04a'), amber2: hex('#a86f2a'), blue: hex('#6fa9d0'), blue2: hex('#44779d'), gold: hex('#dcb868'), gold2: hex('#a37f38'), red: hex('#c06a58'), rock: hex('#8c8a88'), rug: hex('#8d84ab') };
+  var C = { wood: hex('#a9794f'), wood2: hex('#8f6542'), pale: hex('#cdb08a'), roof: hex('#6d6480'), roof2: hex('#5e566f'), cream: hex('#e4d9c6'), lav: hex('#a99cec'), lav2: hex('#7565c0'), ink: hex('#1c1e2c'), dark: hex('#0d0e15'), steel: hex('#aab0ba'), green: hex('#6fae83'), green2: hex('#47805c'), amber: hex('#e0a04a'), amber2: hex('#a86f2a'), blue: hex('#6fa9d0'), blue2: hex('#44779d'), gold: hex('#dcb868'), gold2: hex('#a37f38'), red: hex('#c06a58'), rock: hex('#8c8a88'), rug: hex('#8d84ab'), siding: hex('#9b948b'), slate: hex('#57546a'), slate2: hex('#4b485d'), stone: hex('#a29c97'), skin: hex('#b9794f'), hair: hex('#2b1d18'), rope: hex('#d9c39a') };
 
   function home(b) {
     // the doghouse: planks, a shingled roof, his name over the door, a lantern
@@ -363,6 +390,45 @@
     // a bowl
     bowl(b, -1.55, 0, 1.75, 1);
   }
+  // the house his people live in: boards, a door with its lamp, two lit windows
+  function house(b) {
+    var W = 5.4, H = 4.3, board = 0.29, n = Math.round(H / board), i, s, glow = hex('#ffc67c'), trim = C.cream, DX = 1.5, gaps = [[DX - 0.82, DX + 0.82, 0, 3.38], [3.05, 4.55, 1.35, 3.1], [-1.75, -0.15, 1.35, 3.1]];
+    b.box(0, 2.2, -2.3, W * 2 - 0.1, 4.4, 4.2, hex('#6a655f'), 0);
+    for (i = 0; i < n; i++) { // boards, broken where there's a door or a window
+      var y = (i + 0.5) * board, x = -W; gaps.slice().sort(function (a, c) { return a[0] - c[0]; }).forEach(function (g) { if (y < g[2] || y > g[3]) return; b.box((x + g[0]) / 2, y, 0, g[0] - x, board - 0.012, 0.07, C.siding, 1, 0.014, 0, 0, -0.05); x = g[1]; });
+      b.box((x + W) / 2, y, 0, W - x, board - 0.012, 0.07, C.siding, 1, 0.014, 0, 0, -0.05);
+    }
+    for (s = -1; s < 2; s += 2) b.box(s * W, H / 2, 0.02, 0.16, H, 0.16, trim, 7, 0.014);
+    for (i = 0; i < 9; i++) b.box(0, H + 0.08 + i * 0.2, 0.62 - i * 0.29, W * 2 + 0.8, 0.07, 0.42, i % 2 ? C.slate : C.slate2, 7, 0.02, 0, 0, 0.6); // the roof
+    b.box(0, H + 0.02, 0.72, W * 2 + 0.8, 0.17, 0.07, trim, 7, 0.02);
+    // the door: panels, a glazed top, a brass knob
+    b.box(DX, 1.68, 0.0, 1.42, 3.2, 0.09, C.lav2, 7, 0.02); [[-0.34, 0.75], [0.34, 0.75]].forEach(function (q) { b.box(DX + q[0], q[1], 0.05, 0.5, 0.95, 0.04, C.lav, 7, 0.03); });
+    for (i = 0; i < 6; i++) b.box(DX + (i % 3 - 1) * 0.4, 2.02 + Math.floor(i / 3) * 0.62, 0.045, 0.35, 0.55, 0.02, glow, 3, 0.01);
+    b.ball(DX - 0.56, 1.46, 0.13, 0.062, C.gold, 2, 18); b.box(DX - 0.56, 1.46, 0.055, 0.1, 0.24, 0.02, C.gold2, 2, 0.01);
+    for (s = -1; s < 2; s += 2) b.box(DX + s * 0.8, 1.7, 0.05, 0.17, 3.4, 0.16, trim, 7, 0.02); b.box(DX, 3.45, 0.05, 1.95, 0.2, 0.2, trim, 7, 0.02);
+    // the windows
+    [[3.8, 2.22], [-0.95, 2.22]].forEach(function (q) {
+      b.box(q[0], q[1], -0.03, 1.42, 1.66, 0.03, glow, 3, 0.01); for (s = -1; s < 2; s += 2) b.box(q[0] + s * 0.58, q[1], 0.0, 0.27, 1.66, 0.02, hex('#d99a5e'), 3, 0.01);
+      b.box(q[0], q[1], 0.02, 0.05, 1.66, 0.05, trim, 7, 0.01); b.box(q[0], q[1] + 0.12, 0.02, 1.42, 0.05, 0.05, trim, 7, 0.01);
+      for (s = -1; s < 2; s += 2) { b.box(q[0] + s * 0.77, q[1], 0.05, 0.14, 1.86, 0.14, trim, 7, 0.016); b.box(q[0], q[1] + s * 0.9, 0.06, 1.7, 0.14, 0.18, trim, 7, 0.016); }
+    });
+    // two steps and the mat
+    b.box(DX, 0.05, 0.62, 2.7, 0.2, 1.3, C.stone, 7, 0.03); b.box(DX, 0.17, 0.05, 2.0, 0.08, 0.3, trim, 7, 0.02); b.box(DX, 0.165, 0.68, 1.35, 0.035, 0.74, C.red, 7, 0.01); b.box(DX, 0.185, 0.68, 1.13, 0.008, 0.53, C.cream, 7, 0.003);
+    // the lamp by the door
+    b.box(DX - 1.12, 2.72, 0.1, 0.1, 0.26, 0.05, C.ink, 2, 0.02); b.box(DX - 1.12, 2.78, 0.2, 0.04, 0.04, 0.2, C.ink, 2, 0.01); b.box(DX - 1.12, 2.7, 0.3, 0.2, 0.03, 0.2, C.ink, 2, 0.01); b.box(DX - 1.12, 2.53, 0.3, 0.14, 0.28, 0.14, glow, 3, 0.02); b.box(DX - 1.12, 2.37, 0.3, 0.2, 0.03, 0.2, C.ink, 2, 0.01);
+    // a pot by the step, and somebody's running shoes, waiting
+    b.lathe(3.18, 0, 0.62, [[0, 0], [0.24, 0], [0.34, 0.52], [0.38, 0.53], [0.38, 0.62], [0.32, 0.62], [0.3, 0.55], [0, 0.55]], C.red, 7, 28);
+    shoe(b, 2.28, 0.15, 0.86, 0.35); shoe(b, 2.58, 0.15, 0.98, -0.1);
+  }
+  // a running shoe, toe toward +z. Its sole is flat on y.
+  function shoe(b, x, y, z, yaw) {
+    var v = b.v, f = v.length, m = b.m; b.m = null;
+    b.egg(0, 0.045, 0.06, 0.13, [0.72, 0.34, 1.95], C.cream, 7, 26); b.egg(0, 0.1, 0.09, 0.12, [0.7, 0.72, 1.72], C.amber, 7, 26); b.egg(0, 0.17, -0.07, 0.11, [0.72, 0.95, 1.0], C.amber, 7, 24); b.egg(0, 0.235, -0.075, 0.075, [0.78, 0.55, 1.05], C.ink, 0, 20);
+    b.box(0, 0.165, 0.12, 0.09, 0.02, 0.16, C.cream, 7, 0.006, 0, 0, 0.42);
+    for (var i = f; i < v.length; i += 11) { if (v[i + 1] < 0.012) { v[i + 1] = 0.012; } } b.m = m;
+    var c = Math.cos(yaw), s = Math.sin(yaw);
+    for (i = f; i < v.length; i += 11) { [0, 3].forEach(function (o) { var a = v[i + o], d = v[i + o + 2]; v[i + o] = a * c + d * s; v[i + o + 2] = -a * s + d * c; }); v[i] += x; v[i + 1] += y; v[i + 2] += z; if (m) { [0, 3].forEach(function (o) { var p = [v[i + o], v[i + o + 1], v[i + o + 2]], w = o ? 0 : 1; for (var j = 0; j < 3; j++) v[i + o + j] = m[j] * p[0] + m[4 + j] * p[1] + m[8 + j] * p[2] + m[12 + j] * w; }); } }
+  }
   function bowl(b, x, y, z, s) { b.lathe(x, y, z, [[0, 0.012], [0.3, 0.012], [0.32, 0.03], [0.245, 0.17], [0.235, 0.18], [0.222, 0.17], [0.2, 0.07], [0, 0.055]].map(function (p) { return [p[0] * s, p[1] * s]; }), C.steel, 2, 36); }
   function fence(b, x0, z0, x1, z1) {
     var n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.34), ry = -Math.atan2(z1 - z0, x1 - x0), i;
@@ -386,6 +452,12 @@
     sleep: [-0.68, -0.02, -0.02, 0.05, 0.06, 0.84, -0.66, 0, 1, -1.1, 0, /**/ 0.07, 0, 0.4, -0.85, /**/ 0.07, 0, 0.4, -0.85, /**/ 0.12, 0, 0.32, -1.3, /**/ 0.12, 0, 0.32, -1.3],
     bow: [0.0, -0.08, 0.5, 0.1, 0.02, -0.6, -0.14, 0.4, 0, 0.35, 0.2, /**/ 0.03, 0, 0.36, -0.95, /**/ 0.03, 0, 0.36, -0.95, /**/ 0, 0, 0, 0, /**/ 0, 0, 0, 0],
     howl: [-0.535, 0.02, -0.76, -0.14, 0.08, 0.04, -0.12, 0.55, 0.75, -0.8, -0.1, /**/ 0, 0, -0.1, 0, /**/ 0, 0, -0.1, 0, /**/ 0.07, 0, 0.36, -1.32, /**/ 0.07, 0, 0.36, -1.32],
+    // leaning back on a rope
+    tug: [-0.2, -0.16, -0.1, 0.02, 0.06, 0.2, 0.06, 0.02, 0.3, 0.12, 0.3, /**/ 0.05, 0, 0.24, -0.1, /**/ 0.05, 0, 0.1, -0.1, /**/ 0.07, 0, 0.16, 0, /**/ 0.07, 0, 0.04, 0],
+    // up on his toes, telling you about it
+    bark: [-0.02, 0.02, -0.06, -0.04, -0.02, 0.04, 0.12, 0.2, 0, 0.45, 0.25, /**/ 0.02, 0, 0.05, 0, /**/ 0.02, 0, 0.05, 0, /**/ 0.02, 0, 0, 0, /**/ 0.02, 0, 0, 0],
+    // up on his feet after a night's sleep: front down, back up, a long stretch
+    stretch: [0.02, -0.14, 0.52, 0.1, 0.04, -0.5, -0.5, 0.55, 0.9, 0.5, -0.05, /**/ 0.03, 0, 0.42, -1.0, /**/ 0.03, 0, 0.42, -1.0, /**/ 0, 0, -0.05, 0, /**/ 0, 0, -0.05, 0],
     eat: [0, 0, 0.06, 0.08, 0.08, 1.05, 0.25, 0.15, 0.3, 0, 0, /**/ 0, 0, 0.05, 0, /**/ 0, 0, 0.0, 0, /**/ 0, 0, 0, 0, /**/ 0, 0, 0, 0],
   };
   var NP = POSE.stand.length;
@@ -394,7 +466,7 @@
     this.x = 0; this.z = 0; this.yaw = 0; this.y = 0; this.v = 0; this.phase = 0; this.hop = 0; this.hopV = 0;
     this.pose = POSE.stand.slice(); this.size = size || 1; this.coat = coat; this.run = 0;
     this.hy = 0; this.hp = 0; this.wag = 1; this.wagP = 0; this.blink = 0; this.nextBlink = 2; this.tilt = 0; this.tiltTo = 0; this.moon = 0;
-    this.u = new Float32Array(78 * 4); this.m = trs([0, 0, 0]); this.sway = 0; this.earV = 0; this.ear = 0; this.tw = 0; this.seed = Math.random() * 10;
+    this.u = new Float32Array(78 * 4); this.m = trs([0, 0, 0]); this.sway = 0; this.earV = 0; this.ear = 0; this.say = 0; this.turn = 0; this.held = 0; this.tw = 0; this.seed = Math.random() * 10;
   }
   Dog.prototype.toward = function (want, k) { for (var i = 0; i < NP; i++) this.pose[i] += (want[i] - this.pose[i]) * k; };
   // walk to a spot; returns true once there
@@ -436,8 +508,10 @@
     set(1, R3(P[3] + flex + br * 0.006, wag * -0.04, 0));
     set(2, R3(P[4] - flex * 0.7 - rock * 0.55 + br * 0.008, this.hy * 0.1, 0));
     set(3, R3(P[5] - flex * 0.4 - rock * 0.5 + r * (1 - gal) * 0.035 * Math.sin(ph * TAU * 2) + r * mix(0.1, 0.42, gal) + this.hp * 0.32 + br * 0.01, this.hy * 0.4, 0));
-    set(4, R3(P[6] - r * mix(0.06, 0.32, gal) + this.hp * 0.68, this.hy * 0.52, this.tilt));
-    set(5, R3(P[7] * (0.62 + 0.38 * Math.sin(t * (P[7] > 0.3 && P[8] < 0.5 ? 14 : 2.2))) + r * 0.22 + 0.015, 0, 0));
+    // a bark is a jaw and a nod, gone in a fifth of a second
+    this.say = Math.max(0, this.say - dt * 5); var say = Math.sin(this.say * PI);
+    set(4, R3(P[6] - say * 0.2 - r * mix(0.06, 0.32, gal) + this.hp * 0.68, this.hy * 0.52, this.tilt));
+    set(5, R3(P[7] * (0.62 + 0.38 * Math.sin(t * (P[7] > 0.3 && P[8] < 0.5 ? 14 : 2.2))) + r * 0.22 + 0.015 + say * 0.5, 0, 0));
     [[6, 7, 1], [8, 9, -1]].forEach(function (e) { var tw = Math.max(0, Math.sin(t * 0.9 + e[2] * 1.7 + self.seed) - 0.965) * 6; set(e[0], R3(-0.1 * r, 0, e[2] * (0.02 + ear * 0.55 + tw * 0.4))); set(e[1], R3(-0.12 * r, 0, e[2] * (ear * 0.75 + tw * 0.25))); });
     set(10, R3(P[9] * 0.9 + r * mix(0.1, -0.45, gal), wag * 0.55, 0)); set(11, R3(P[9] * 0.35 - 0.1 * gal, wag * 0.5, 0)); set(12, R3(P[9] * 0.2, wag * 0.6, 0));
     set(25, R3(Math.max(P[8], Math.sin(Math.min(this.blink, 1) * PI)) * 2.15 - 0.8, 0, 0));
@@ -465,9 +539,52 @@
     this.y = ground(this.x, this.z); this.m = trs([this.x, this.y + this.hop, this.z], this.yaw, this.size);
     this.headAt = addv([this.x, this.y + this.hop, this.z], m3v(R3(0, this.yaw, 0), addv(T[4], m3v(G[4], [0, 0.03, 0.4]))), 1);
   };
+  // ======================================================================
+  // his person: out for a run. Solid pieces on joints; the feet are placed
+  // and the legs bent to reach them, the way his are.
+  // ======================================================================
+  function Person() {
+    this.x = 0; this.z = 0; this.yaw = 0; this.phase = 0.15; this.out = []; var P = this.parts = {}, B;
+    function part(n, f) { B = new Build(); f(B); P[n] = B; }
+    part('hips', function (b) { b.egg(0, 0.02, 0, 0.255, [0.98, 0.86, 0.76], C.ink, 7); });
+    part('chest', function (b) { var f = b.v.length; b.lathe(0, 0, 0, [[0, -0.04], [0.2, -0.03], [0.205, 0.08], [0.2, 0.2], [0.225, 0.4], [0.262, 0.58], [0.25, 0.7], [0.17, 0.79], [0.085, 0.83], [0, 0.835]], C.lav, 7, 32); b.stretch(f, [0, 0, 0], [1.06, 1, 0.7]); b.box(0, 0.42, -0.172, 0.2, 0.03, 0.012, C.cream, 7, 0.004); b.box(0, 0.36, -0.166, 0.12, 0.03, 0.012, C.cream, 7, 0.004); });
+    part('head', function (b) {
+      b.limb(0.2, [[0, 0.075], [0.1, 0.07], [0.2, 0.085]], C.skin, 8); b.egg(0, 0.2, 0.03, 0.185, [0.84, 1.1, 0.98], C.skin, 8); b.egg(0, 0.1, 0.075, 0.11, [0.86, 0.8, 0.9], C.skin, 8); b.ball(0, 0.185, 0.215, 0.028, C.skin, 8, 14);
+      b.egg(0, 0.215, -0.03, 0.2, [0.86, 1.02, 0.94], C.hair, 7); for (var s = -1; s < 2; s += 2) b.egg(s * 0.158, 0.175, 0.02, 0.036, [0.5, 1.1, 0.8], C.skin, 8, 14);
+      var f = b.v.length; b.lathe(0, 0.27, 0.0, [[0.196, 0], [0.198, 0.03], [0.185, 0.1], [0.13, 0.165], [0.05, 0.19], [0, 0.192]], C.cream, 7, 32); b.stretch(f, [0, 0.27, 0], [0.88, 1, 1.02]); b.egg(0, 0.285, 0.19, 0.15, [0.92, 0.12, 1.08], C.cream, 7);
+      b.egg(0, 0.225, 0.19, 0.115, [1.1, 0.34, 0.34], C.dark, 2); // sunglasses
+    });
+    part('tail', function (b) { b.limb(0.4, [[0, 0.05], [0.1, 0.075], [0.26, 0.06], [0.4, 0.018]], C.hair, 7); });
+    part('thigh', function (b) { b.limb(0.7, [[0, 0.15], [0.2, 0.145], [0.45, 0.118], [0.7, 0.092]], C.skin, 8); b.lathe(0, -0.34, 0, [[0.158, 0], [0.176, 0.0], [0.176, 0.2], [0.166, 0.36], [0.1, 0.46], [0, 0.47]], C.ink, 7, 26); });
+    part('shin', function (b) { b.limb(0.66, [[0, 0.092], [0.18, 0.104], [0.42, 0.07], [0.66, 0.055]], C.skin, 8); b.lathe(0, -0.7, 0, [[0.06, 0], [0.068, 0.02], [0.074, 0.15], [0.066, 0.155]], C.cream, 7, 20); });
+    part('foot', function (b) { shoe(b, 0, -0.13, 0.035, 0); });
+    part('arm', function (b) { b.limb(0.46, [[0, 0.085], [0.2, 0.075], [0.46, 0.058]], C.skin, 8); b.lathe(0, -0.2, 0, [[0.082, 0], [0.098, 0.0], [0.096, 0.14], [0.092, 0.22], [0.06, 0.285], [0, 0.295]], C.lav, 7, 24); });
+    part('fore', function (b) { b.limb(0.4, [[0, 0.058], [0.12, 0.06], [0.4, 0.038]], C.skin, 8); b.egg(0, -0.47, 0.01, 0.062, [0.72, 1.15, 0.95], C.skin, 8, 18); });
+    part('watch', function (b) { b.limb(0.4, [[0, 0.058], [0.12, 0.06], [0.4, 0.038]], C.skin, 8); b.egg(0, -0.47, 0.01, 0.062, [0.72, 1.15, 0.95], C.skin, 8, 18); b.lathe(0, -0.385, 0, [[0.045, 0], [0.05, 0.004], [0.05, 0.036], [0.045, 0.04]], C.dark, 0, 18); b.box(0.052, -0.365, 0, 0.022, 0.08, 0.07, C.dark, 2, 0.012); b.box(0.065, -0.365, 0, 0.004, 0.058, 0.05, C.lav, 7, 0); });
+  }
+  Person.prototype.solve = function (t, dt, v) {
+    var stride = 1.75, d = 0.36, A = stride * d / 2, self = this, out = this.out = []; this.phase += dt * v / stride; var ph = this.phase, sw = Math.sin(ph * TAU);
+    var base = trs([this.x, ground(this.x, this.z), this.z], this.yaw);
+    function put(n, R, p) { out.push([n, mul(base, new Float32Array([R[0], R[3], R[6], 0, R[1], R[4], R[7], 0, R[2], R[5], R[8], 0, p[0], p[1], p[2], 1]))]); }
+    var hip = [0, 1.44 + 0.05 * Math.cos((ph + 0.07) * TAU * 2), 0], Hp = R3(0.08, sw * 0.12, 0), Ch = R3(0.17, -sw * 0.2, 0);
+    put('hips', Hp, hip); var waist = addv(hip, m3v(Hp, [0, 0.1, 0])); put('chest', Ch, waist);
+    var nk = addv(waist, m3v(Ch, [0, 0.86, 0.02])); put('head', R3(0.03, this.look || 0, 0), nk);
+    put('tail', R3(-0.55 - 0.16 * Math.cos((ph + 0.2) * TAU * 2), sw * 0.3, sw * 0.22), addv(nk, m3v(R3(0.03, this.look || 0, 0), [0, 0.27, -0.19])));
+    [1, -1].forEach(function (s) {
+      var u = ((ph + (s > 0 ? 0 : 0.5)) % 1 + 1) % 1, z, y = 0, pt; // the foot, by where it is in the stride
+      if (u < d) { var k = u / d; z = mix(A, -A, k); pt = mix(-0.12, 0, smooth(0, 0.3, k)) + smooth(0.55, 1, k) * 0.62; y = smooth(0.6, 1, k) * 0.07; }
+      else { var w = (u - d) / (1 - d); z = mix(-A, A + 0.05, smooth(0.0, 0.95, w)) + Math.sin(w * PI) * 0.06; y = 0.07 * (1 - w) + Math.sin(Math.pow(w, 0.8) * PI) * 0.46; pt = mix(0.62, -0.12, smooth(0.3, 1, w)) + Math.sin(w * PI) * 0.62; }
+      var h = addv(hip, m3v(Hp, [s * 0.125, -0.03, 0])), an = [s * 0.085, 0.13 + y, z], q = sub(an, h), L = Math.min(Math.hypot(q[0], q[1], q[2]), 1.355), a = Math.acos(clamp((0.49 + L * L - 0.4356) / (1.4 * L), -1, 1)), dir = Math.atan2(-q[2], -q[1]), th = dir - a;
+      var side = Math.atan2(q[0], -q[1]) * 0.9, kn = addv(h, m3v(R3(th, 0, side), [0, -0.7, 0])), e = sub(an, kn), sh = Math.atan2(-e[2], -e[1]);
+      put('thigh', R3(th, 0, side), h); put('shin', R3(sh, 0, side * 0.6), kn); put('foot', R3(pt, s * 0.08, 0), addv(kn, m3v(R3(sh, 0, side * 0.6), [0, -0.66, 0])));
+      var ar = Math.sin((ph + (s > 0 ? 0.5 : 0) + 0.1) * TAU), jo = addv(waist, m3v(Ch, [s * 0.262, 0.67, 0])), Ar = m3(Ch, R3(-0.12 - ar * 0.66, 0, s * 0.16)), el = addv(jo, m3v(Ar, [0, -0.46, 0]));
+      put('arm', Ar, jo); put(s > 0 ? 'watch' : 'fore', m3(Ar, R3(-1.5 - ar * 0.26, 0, -s * 0.42)), el);
+    });
+  };
+
   // the turn that takes a bone from how it was sculpted (from) to where it points now (to)
   function basis(d, f) { var y = norm(d), z = norm(addv(f, y, -dot(f, y))), x = cross(y, z); return [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]]; }
   function turnTo(from, to, pole, s) { var A = basis(from, [0, 0, -s]), B = basis(to, pole), t = [A[0], A[3], A[6], A[1], A[4], A[7], A[2], A[5], A[8]]; return m3(B, t); }
 
-  window.HoundWorldParts = { clamp: clamp, mix: mix, smooth: smooth, mixA: mixA, sub: sub, addv: addv, dot: dot, cross: cross, norm: norm, damp: damp, rng: rng, hex: hex, mul: mul, lookAt: lookAt, persp: persp, ortho: ortho, trs: trs, STOPS: STOPS, trail: trail, frame: frame, FR: FR, at: at, faceYaw: faceYaw, distTrail: distTrail, trailDist: trailDist, TS: TS, ground: ground, lightAt: lightAt, MOON: MOON, SUNRISE: SUNRISE, SUNSET: SUNSET, HEAD: HEAD, SH: SH, Build: Build, C: C, home: home, bowl: bowl, fence: fence, rocks: rocks, POSE: POSE, Dog: Dog };
+  window.HoundWorldParts = { clamp: clamp, mix: mix, smooth: smooth, mixA: mixA, sub: sub, addv: addv, dot: dot, cross: cross, norm: norm, damp: damp, rng: rng, hex: hex, mul: mul, lookAt: lookAt, persp: persp, ortho: ortho, trs: trs, STOPS: STOPS, LEGS: LEGS, DUSK: DUSK, NIGHT: NIGHT, m3v: m3v, R3: R3, trail: trail, frame: frame, FR: FR, at: at, faceYaw: faceYaw, distTrail: distTrail, trailDist: trailDist, TS: TS, ground: ground, lightAt: lightAt, MOON: MOON, SUNRISE: SUNRISE, SUNSET: SUNSET, HEAD: HEAD, SH: SH, Build: Build, C: C, home: home, house: house, Person: Person, bowl: bowl, fence: fence, rocks: rocks, POSE: POSE, Dog: Dog };
 })();

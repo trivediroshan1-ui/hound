@@ -7,8 +7,15 @@
 <meta name="description" content="The fitness app that playfully hounds you. Every step, workout and fast counts, and your friends and your club are on the board with you. Spend a day with Scout, the hound, and see how it works. Free on the App Store for iPhone and Apple Watch as Hound: Fitness with Friends, and on Google Play.">
 <meta property="og:title" content="Hound: Fitness with Friends">
 <meta property="og:description" content="The fitness app that playfully hounds you. Spend a day with Scout and see how it works. Free on iPhone, Apple Watch and Android.">
+<meta property="og:url" content="https://houndchallenge.net/">
+<meta property="og:site_name" content="Hound">
 <meta property="og:image" content="https://houndchallenge.net/media/day/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Scout, a tan and white hound, sitting by his doghouse at dawn">
 <meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://houndchallenge.net/">
 <meta name="theme-color" content="#161826">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/media/favicon-32.png" sizes="32x32" type="image/png">
@@ -18,6 +25,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="home.css">
+<!-- Who and what this is, for search engines. Data, not a script: the browser never runs it. -->
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://houndchallenge.net/#org","name":"Hound","legalName":"W Consulting Services, LLC","url":"https://houndchallenge.net/","logo":"https://houndchallenge.net/media/hound-icon.png","sameAs":["https://www.instagram.com/movewithhound/","https://www.facebook.com/profile.php?id=61597660013474"]},{"@type":"WebSite","@id":"https://houndchallenge.net/#site","name":"Hound","url":"https://houndchallenge.net/","publisher":{"@id":"https://houndchallenge.net/#org"}},{"@type":"MobileApplication","@id":"https://houndchallenge.net/#app","name":"Hound: Fitness with Friends","description":"The fitness app that playfully hounds you: steps, workouts and fasting with friends, clubs, challenges and 3D games.","applicationCategory":"HealthApplication","operatingSystem":"iOS, watchOS, Android","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"installUrl":["https://apps.apple.com/app/id6816764199","https://play.google.com/store/apps/details?id=app.hound.mobile"],"publisher":{"@id":"https://houndchallenge.net/#org"}}]}</script>
 </head>
 <body class="home">
 <a class="skip" href="#move">Skip to what Hound does</a>
@@ -30,15 +39,17 @@
   <a class="home-brand" href="/" aria-label="Hound home">
     <img class="lockup" src="/media/hound-lockup.svg" alt="Hound" width="99" height="44">
   </a>
-  <nav class="home-nav" aria-label="Main">
+  <nav class="home-nav" id="menu" aria-label="Main">
     <a href="#move">Move</a>
     <a href="#fast">Fast</a>
     <a href="#together">Together</a>
     <a href="#play">Games</a>
+    <a href="#nudges">Nudges</a>
     <a href="#hound">Your hound</a>
     <a href="/whats-new">What's new</a>
   </nav>
-  <a class="key key-main home-get" href="/get">Get Hound</a>
+  <a class="key key-main home-get" href="/get" data-get>Get Hound</a>
+  <button class="home-menu" id="menu-key" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
 </header>
 
 <main>
@@ -53,7 +64,7 @@
           <h1>The fitness app that <span>playfully hounds&nbsp;you.</span></h1>
           <p class="lede">Every step, workout and fast counts. Your friends keep you honest, and so does Scout.</p>
           <div class="ctas">
-            <a class="key key-main key-lg" href="/get">Get Hound</a>
+            <a class="key key-main key-lg" href="/get" data-get>Get Hound</a>
             <a class="key key-soft key-lg" href="#tour">Watch the tour</a>
           </div>
           <p class="fine">Free on iPhone, Apple Watch and Android.</p>
@@ -70,7 +81,7 @@
           <p>Walks, runs, rides, strength and yoga all earn Move points, so everyone plays the same game.</p>
           <ul>
             <li id="record">Record a walk, run or ride in Hound, route and all</li>
-            <li id="watch">Count reps with your camera. Nothing from it is kept</li>
+            <li id="reps">Count reps with your camera. Nothing from it is kept</li>
             <li id="train">Train for a 5K, a 10K or a marathon, a week at a time</li>
           </ul>
         </article>
@@ -100,8 +111,8 @@
           <h2>Better with your people</h2>
           <p>Race, chase or keep each other honest, on the steps you'd take anyway.</p>
           <ul id="clubs">
-            <li>Challenge friends, your club or everyone on Hound</li>
-            <li>Start a club for your run, ride or walking group</li>
+            <li id="rivalries">Rivalries: your club against theirs. The average counts, so 12 people can beat 40</li>
+            <li id="talk">Talk trash with ready-made taunts, and nudge whoever's slacking</li>
             <li>Head out together with a live Pack Activity</li>
           </ul>
         </article>
@@ -126,7 +137,27 @@
       </div>
     </section>
 
-    <section class="chapter" id="hound" data-tone="night" data-stop="5" style="--c:#e6c36a">
+    <section class="chapter" id="nudges" data-tone="night" data-stop="5" style="--c:#f0b36a">
+      <div class="stage">
+        <article class="words card3">
+          <p class="kicker">Seven o'clock · Nudges</p>
+          <h2>Now he hounds you</h2>
+          <p>Goal still open tonight? You'll hear about it. How hard is up to you.</p>
+          <div class="levels" role="group" aria-label="How hard Hound reminds you">
+            <button type="button" data-level="0" aria-pressed="true">Gentle</button>
+            <button type="button" data-level="1" aria-pressed="false">Persistent</button>
+            <button type="button" data-level="2" aria-pressed="false">Relentless</button>
+          </div>
+          <p class="level-says" id="level-says" role="status">One reminder in the evening, only if a goal is still open</p>
+          <!-- The app's own words (mobile/src/goals/hound.ts); home.js stacks up the rest. -->
+          <ol class="pings" id="pings" aria-label="What you'd get">
+            <li><b>Hound's on you</b><time>7:00 PM</time><span>As of 6:40 PM: 6,200 steps, 3,800 to go. That's about a 40-minute walk.</span></li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section class="chapter" id="hound" data-tone="night" data-stop="6" style="--c:#e6c36a">
       <div class="stage">
         <article class="words card3">
           <p class="kicker">Moonrise · Your hound</p>
@@ -145,15 +176,16 @@
       </div>
     </section>
 
-    <section class="chapter chapter-end" id="beta" data-tone="night" data-stop="6">
+    <section class="chapter chapter-end" id="beta" data-tone="night" data-stop="7">
       <div class="stage">
         <div class="words end-words">
           <h2>Same time tomorrow?</h2>
           <p class="lede">Scout's in. Get Hound free and bring your friends.</p>
-          <div class="ctas">
-            <a class="key key-main key-lg" href="https://apps.apple.com/app/id6816764199" target="_blank" rel="noopener">App Store</a>
-            <a class="key key-main key-lg" href="https://play.google.com/store/apps/details?id=app.hound.mobile" target="_blank" rel="noopener">Google Play</a>
+          <div class="ctas" id="stores">
+            <a class="key key-main key-lg" data-store="ios" href="https://apps.apple.com/app/id6816764199" target="_blank" rel="noopener">App Store</a>
+            <a class="key key-main key-lg" data-store="android" href="https://play.google.com/store/apps/details?id=app.hound.mobile" target="_blank" rel="noopener">Google Play</a>
           </div>
+          <div class="qr"><img src="/media/qr-home.svg" alt="QR code for houndchallenge.net/get" width="104" height="104" loading="lazy"><p><b>On a computer?</b> Point your phone's camera here.</p></div>
           <p class="fine">Listed as Hound: Fitness with Friends. The Apple Watch app comes with the iPhone one.</p>
         </div>
       </div>
@@ -173,6 +205,27 @@
       </div>
     </section>
 
+    <section class="start" aria-labelledby="start-title">
+      <h2 id="start-title">Three steps, then a walk</h2>
+      <ol class="steps3">
+        <li data-tilt><b aria-hidden="true">1</b><h3>Get Hound</h3><p>Free on the App Store and Google Play. Name your hound and set your goals.</p></li>
+        <li data-tilt><b aria-hidden="true">2</b><h3>Connect Health</h3><p>Apple Health or Health Connect. What your phone or watch counts, counts.</p></li>
+        <li data-tilt><b aria-hidden="true">3</b><h3>Bring someone</h3><p>Pick a game, set the dates, send the link. iPhone and Android play together.</p></li>
+      </ol>
+    </section>
+
+    <section class="glance" id="watch" aria-labelledby="glance-title">
+      <div class="glance-phones" aria-hidden="true">
+        <img src="/media/screen-lock.jpg" alt="" width="440" height="887" loading="lazy">
+        <img src="/media/screen-widgets.jpg" alt="" width="440" height="887" loading="lazy">
+      </div>
+      <div class="glance-text" id="widgets">
+        <h2 id="glance-title">There before you open it</h2>
+        <p>Your hound and today's goals live on your Home Screen, and your steps on the iPhone Lock Screen.</p>
+        <p>On Apple Watch: goal rings, your streak, and a glass of water with one tap. Add Hound to a watch face to keep it in sight.</p>
+      </div>
+    </section>
+
     <section class="more" aria-labelledby="more-title">
       <h2 id="more-title">Go further</h2>
       <div class="more-grid">
@@ -183,6 +236,15 @@
         <a class="tile3" href="/guide" data-tilt><span class="tile-text"><strong>The guide</strong><span>Every challenge, goal and trick, and where to find it.</span></span></a>
         <a class="tile3" href="/whats-new" data-tilt><span class="tile-text"><strong>What's new</strong><span>The latest from Hound.</span></span></a>
       </div>
+    </section>
+
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Fair questions</h2>
+      <details><summary>Is it free?</summary><p>Yes. Bones, the in-app currency, are earned by hitting goals and playing. You can buy a pack if you like, but they only spend inside Hound, on things like coats and Streak Shields. The only ads are ones you choose to watch for Bones.</p></details>
+      <details><summary>Do I need a watch?</summary><p>No. Your phone counts your steps, the camera can count your reps, and you can log a class or a game by hand. If you wear a watch, workouts it sends to Apple Health or Health Connect count in full.</p></details>
+      <details><summary>Will it really hound me?</summary><p>Only as much as you say. One reminder an evening, up to three a day, up to five, or none. It stops once your goals are done.</p></details>
+      <details><summary>What does Hound see?</summary><p>With your permission, your steps, distance, workouts, heart rate and weight. Your location only when you record a route or join a Pack Activity. The rep camera works on your phone and saves nothing. Your data isn't sold. <a href="/privacy">The privacy policy</a> has the rest.</p></details>
+      <details><summary>Who can join?</summary><p>Anyone 13 or older, or older where your country asks for it. Fasting is for 16 and up.</p></details>
     </section>
 
     <section class="account">
@@ -256,10 +318,16 @@
 <div class="clock only-3d" id="clock">
   <svg class="clock-arc" viewBox="0 0 44 26" aria-hidden="true"><path d="M4 23 A18 18 0 0 1 40 23" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/><circle id="clock-sun" cx="4" cy="23" r="4.5"/></svg>
   <span id="clock-time" aria-hidden="true">6:10 am</span>
+  <button type="button" id="sound" aria-pressed="false" aria-label="Turn the sound on">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="i-loud" d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="i-mute" d="M15.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
   <button type="button" id="motion" aria-pressed="false" aria-label="Pause the motion">
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/><path class="i-play" d="M8 5v14l11-7z" fill="currentColor"/></svg>
   </button>
 </div>
+
+<!-- Stand still long enough and he says something, once. A shortcut to the next stop, so it's left out for screen readers. -->
+<button class="psst only-3d" id="psst" type="button" tabindex="-1" aria-hidden="true"><img src="/media/hound-icon.png" alt="" width="34" height="34"><span><b>Scout</b>Still with me? Let's finish!</span></button>
 
 <script src="vendor/supabase-js/supabase.js"></script>
 <script src="config.js"></script>

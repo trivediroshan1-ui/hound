@@ -1,5 +1,5 @@
 // Sculpts Scout, the hound on the website's home page, and writes
-// site/world/hound.bin (read by site/world/world.js).
+// site/world/hound.pack (read by site/world/stage.js).
 //
 //   node tools/site-world/build-hound.mjs
 //
@@ -12,9 +12,10 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { pack } from './pack-hound.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const OUT = join(here, '../../site/world/hound.bin');
+const OUT = join(here, '../../site/world/hound.pack');
 
 // ---------- bones: name, parent, pivot (world.js has the same list) ----------
 export const BONES = [
@@ -324,5 +325,6 @@ for (const v of verts) {
 }
 for (const i of [...furTri, ...hardTri]) { buf.writeUInt16LE(i, o); o += 2; }
 mkdirSync(dirname(OUT), { recursive: true });
-writeFileSync(OUT, buf);
-console.log(`${nV} points, ${(furTri.length + hardTri.length) / 3} triangles, ${(buf.length / 1024).toFixed(0)} KB -> ${OUT}`);
+const small = pack(buf);
+writeFileSync(OUT, small);
+console.log(`${nV} points, ${(furTri.length + hardTri.length) / 3} triangles, ${(buf.length / 1024).toFixed(0)} KB, ${(small.length / 1024).toFixed(0)} packed -> ${OUT}`);

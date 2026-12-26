@@ -27,11 +27,11 @@ os.makedirs(OUT, exist_ok=True)
 
 with sync_playwright() as p:
     browser = p.chromium.launch(args=['--use-angle=swiftshader', '--use-gl=angle', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-    for w, h, scale, stops, name, quality in [(1600, 900, 1, range(7), '{}.webp', 72), (390, 664, 2, range(7), '{}-phone.webp', 70), (1200, 630, 1.5, [0], 'share.jpg', 86)]:
+    for w, h, scale, stops, name, quality in [(1600, 900, 1, [*range(8), 'wake'], '{}.webp', 72), (390, 664, 2, [*range(8), 'wake'], '{}-phone.webp', 70), (1200, 630, 1.5, [0], 'share.jpg', 86)]:
         page = browser.new_page(viewport={'width': w, 'height': h}, device_scale_factor=scale)
         page.goto(f'http://127.0.0.1:{server.server_port}/still'); page.wait_for_function('window.ready', timeout=60000)
         for i in stops:
-            url = page.evaluate("i=>new Promise(r=>{w.jump(i);setTimeout(()=>{w.settle();r(w.shot('image/png'))},700)})", i)
+            url = page.evaluate("i=>new Promise(r=>{if(i==='wake')w.bed();else w.jump(i);setTimeout(()=>{if(i!=='wake')w.settle();r(w.shot('image/png'))},900)})", i)
             im = cv2.imdecode(np.frombuffer(base64.b64decode(url.split(',')[1]), np.uint8), 1)
             f = os.path.join(OUT, name.format(i))
             if f.endswith('jpg'): im = cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA)

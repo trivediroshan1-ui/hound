@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  // /get: Hound on the App Store, and the Android beta.
+  // /get: Hound on the App Store and Google Play.
 
   var ua = navigator.userAgent || '';
   var isAndroid = /android/i.test(ua);

@@ -20,22 +20,28 @@ colours, and Scout's coats, are copied by value from the app. See
 | `index.html`, `home.css`, `home.js` | The words, their look, and the scrolling, clock, coats and pause button |
 | `world/world.js` | The parts: maths, the trail, the light by time of day, the shaders, the props, Scout's bones and poses |
 | `world/stage.js` | The camera, what happens at each stop, and the drawing |
-| `world/hound.bin`, `world/letters.js` | Scout, and the letters that stand in the grass. Both are generated |
-| `media/day/` | A still of each stop, generated: shown while the 3D loads, or instead of it. `share.jpg` is the picture for shared links |
+| `world/hound.pack`, `world/letters.js` | Scout, and the letters that stand in the grass. Both are generated |
+| `media/day/` | A still of each stop, generated: shown while the 3D loads, or instead of it. `share.jpg` is the picture for shared links. `games.mp4` is the clip on the phone at the Games stop, cut from the promo tour. `sound/` is the app's own barks and crickets, played only once someone turns the sound on |
+| `media/qr-*.svg` | The codes a visitor on a computer scans, generated. Installs from them are counted as `home-qr` and `get-qr` |
+| `robots.txt`, `sitemap.xml` | For search engines. Add a page to the sitemap when you add one to the site |
 
 There is no library. It's WebGL 2 drawn from those two scripts, so it fits the
-Content-Security-Policy in `vercel.json` as it is. About 330 KB travels for the
-world, most of it Scout.
+Content-Security-Policy in `vercel.json` as it is. About 210 KB travels for the
+world, most of it Scout, who is packed (`tools/site-world/pack-hound.mjs`)
+because Vercel doesn't compress a file of a type it doesn't know.
 
 **To change something:**
 
 - *The words:* `index.html`. Each `<section class="chapter">` is a stop, in order.
 - *The light at a stop:* its line in `LIGHT` (`world.js`). *The camera:* its line
   in `CAM` (`stage.js`), `w` for wide screens and `n` for phones.
+- *How the camera travels between two stops:* its line in `MOVES` (`stage.js`).
+- *What the app would send at each reminder setting:* `PINGS` in `home.js`. The
+  titles and times are copied from `mobile/src/goals/hound.ts`; keep them the same.
 - *What Scout does there:* `act()` in `stage.js`. *How he sits or lies:* `POSE`
   in `world.js`.
 - *Scout's shape:* `tools/site-world/build-hound.mjs`, then
-  `node tools/site-world/build-hound.mjs`.
+  `node tools/site-world/build-hound.mjs`. *His person:* `Person` in `world.js`.
 - After changing how the world looks, `python3 tools/site-world/build-stills.py`.
 
 **It looks after the device.** The words are on screen first and never wait for

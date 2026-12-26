@@ -437,3 +437,10 @@ body.guide .card, body.guide .spotlight { scroll-margin-top: 16px; }
 /* An iPhone app's browser (Messenger and the like) can't open Hound:
    the way out to Safari, above Open in Hound (open-app.js). */
 .inapp { margin: 0 0 14px; padding: 14px; border-radius: 14px; background: rgba(145, 132, 217, 0.14); border: 1px solid rgba(145, 132, 217, 0.35); }
+
+/* /get on a computer: a code to point a phone at */
+.get-qr { display: none; }
+@media (min-width: 760px) and (hover: hover) and (pointer: fine) {
+  .get-qr { display: flex; align-items: center; gap: 18px; margin: 18px 0; }
+  .get-qr img { border-radius: 12px; }
+}
