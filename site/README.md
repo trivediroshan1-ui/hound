@@ -1,18 +1,50 @@
 # Hound web — houndchallenge.net
 
-A small, static (no build step) site. The home page (`index.html`, styled
-by `home.css` on top of `styles.css`) shows what Hound does, with the
-promo tour and screenshots in `media/`, sends people to `/get` for the
-app (the App Store on iPhone, the beta APK on Android), and keeps real sign-up/
-log-in against the same Supabase project the mobile app uses. Not a preview of the app — an account created here
-is a real account, the same one the app signs in with once it's
-installed.
+A small, static (no build step) site. The home page is a day in the life of
+Scout, the hound: a 3D world fixed behind the page, with the words over it, a
+chapter a stop (see "The home page's 3D world" below). After the walk come the
+promo tour, the guide, What's new and Hound Legends, and real sign-up/log-in
+against the same Supabase project the mobile app uses. Not a preview of the
+app: an account created here is a real account, the same one the app signs in
+with once it's installed.
 
-Visually it borrows the app's own dark theme (`mobile/src/theme/tokens.ts`'s
-color values) but is otherwise a completely separate, hand-written page —
-no shared code with `mobile/`, deliberately kept lightweight rather than
-reusing the Expo app's web build. See `mobile/README.md`'s own note on
-this tradeoff if you're wondering why.
+It is a completely separate, hand-written site: no shared code with `mobile/`,
+deliberately kept lightweight rather than reusing the Expo app's web build. Its
+colours, and Scout's coats, are copied by value from the app. See
+`mobile/README.md`'s own note on this tradeoff if you're wondering why.
+
+## The home page's 3D world
+
+| File | What it is |
+|---|---|
+| `index.html`, `home.css`, `home.js` | The words, their look, and the scrolling, clock, coats and pause button |
+| `world/world.js` | The parts: maths, the trail, the light by time of day, the shaders, the props, Scout's bones and poses |
+| `world/stage.js` | The camera, what happens at each stop, and the drawing |
+| `world/hound.bin`, `world/letters.js` | Scout, and the letters that stand in the grass. Both are generated |
+| `media/day/` | A still of each stop, generated: shown while the 3D loads, or instead of it. `share.jpg` is the picture for shared links |
+
+There is no library. It's WebGL 2 drawn from those two scripts, so it fits the
+Content-Security-Policy in `vercel.json` as it is. About 330 KB travels for the
+world, most of it Scout.
+
+**To change something:**
+
+- *The words:* `index.html`. Each `<section class="chapter">` is a stop, in order.
+- *The light at a stop:* its line in `LIGHT` (`world.js`). *The camera:* its line
+  in `CAM` (`stage.js`), `w` for wide screens and `n` for phones.
+- *What Scout does there:* `act()` in `stage.js`. *How he sits or lies:* `POSE`
+  in `world.js`.
+- *Scout's shape:* `tools/site-world/build-hound.mjs`, then
+  `node tools/site-world/build-hound.mjs`.
+- After changing how the world looks, `python3 tools/site-world/build-stills.py`.
+
+**It looks after the device.** The words are on screen first and never wait for
+the 3D. Sharpness, fur and grass drop a step at a time if frames come slowly,
+and a device that still can't keep up gets still pictures that change by
+chapter. Nothing is drawn when the tab is hidden or the reader is past the walk.
+Reduced motion gets the same stills, and Pause does it for anyone. With no fast
+WebGL 2 there's a picture behind each chapter instead (`.flat` in `home.css`).
+Add `?3d=1` to try the 3D on a machine without a graphics card.
 
 The Supabase client library (`vendor/supabase-js/`) is vendored locally
 rather than loaded from a CDN, same as the root `vendor/` directory's fonts
