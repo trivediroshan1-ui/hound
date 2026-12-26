@@ -11,7 +11,7 @@
   var paused = quiet.matches || saved() === 'off';
 
   // ---------- without the 3D: a picture behind each chapter ----------
-  function goFlat() { if (flat) return; flat = true; world = null; root.classList.add('flat'); chapters.forEach(function (c) { c.style.removeProperty('--seen'); }); measure(); }
+  function goFlat() { if (flat) return; flat = true; world = null; root.classList.add('flat'); chapters.forEach(function (c) { c.style.removeProperty('--seen'); c.firstElementChild.style.pointerEvents = ''; }); measure(); }
 
   // ---------- where the page is, as a stop and a bit: 2.4 ----------
   function measure() {
